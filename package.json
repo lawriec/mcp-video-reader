@@ -1,0 +1,42 @@
+{
+  "name": "mcp-video-reader",
+  "version": "1.0.0",
+  "description": "MCP server for extracting and analyzing video frames using ffmpeg",
+  "type": "module",
+  "main": "build/index.js",
+  "bin": {
+    "mcp-video-reader": "./build/index.js"
+  },
+  "files": [
+    "build"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepare": "npm run build",
+    "start": "node build/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lawriec/mcp-video-reader.git"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "video",
+    "ffmpeg",
+    "frames",
+    "claude",
+    "ai"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.25.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "typescript": "^5.3.3"
+  }
+}
