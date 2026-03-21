@@ -1,4 +1,5 @@
 import * as fs from "node:fs";
+import * as path from "node:path";
 
 /**
  * Validates a file path exists and is a file.
@@ -58,6 +59,31 @@ export function validateTimestamp(timestamp: number, label = "timestamp"): numbe
     throw new Error(`${label} must be >= 0`);
   }
   return timestamp;
+}
+
+/**
+ * Validates an output file path. The file does not need to exist, but its
+ * parent directory must. Rejects shell metacharacters as defense in depth.
+ */
+export function validateOutputPath(outputPath: string): string {
+  const trimmed = outputPath.trim();
+  if (!trimmed) {
+    throw new Error("output_path must not be empty");
+  }
+  if (trimmed.length > 1000) {
+    throw new Error("output_path must be 1000 characters or fewer");
+  }
+  if (SHELL_METACHARACTERS.test(trimmed)) {
+    throw new Error(
+      "output_path contains disallowed characters. " +
+        "Paths must not include shell metacharacters like & | ; ` $ ( ) { } ! < >"
+    );
+  }
+  const dir = path.dirname(trimmed);
+  if (!fs.existsSync(dir)) {
+    throw new Error(`Output directory does not exist: ${dir}`);
+  }
+  return trimmed;
 }
 
 /**
