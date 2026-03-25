@@ -81,6 +81,13 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
             type: "number",
             description: "End time in seconds (default: end of video)",
           },
+          output_dir: {
+            type: "string",
+            description:
+              "If provided, save frames as JPEG files to this directory instead of " +
+              "returning base64 images. Returns file paths and timestamps as text. " +
+              "Useful for batch processing where you don't want images in the response.",
+          },
         },
         required: ["file_path"],
       },
@@ -643,6 +650,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           num_frames?: number;
           start_time?: number;
           end_time?: number;
+          output_dir?: string;
         }
       );
     case "extract_frame_at_timestamp":

@@ -1,6 +1,7 @@
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { runFfprobe } from "../utils/ffmpeg-runner.js";
-import { extractFrames } from "../utils/frame-extractor.js";
+import { extractFrames, extractFramesToDir } from "../utils/frame-extractor.js";
+import { resolveOutputDir } from "../utils/output-path.js";
 import {
   validateFilePath,
   validateNumFrames,
@@ -12,6 +13,7 @@ export async function handleExtractFrames(args: {
   num_frames?: number;
   start_time?: number;
   end_time?: number;
+  output_dir?: string;
 }): Promise<CallToolResult> {
   try {
     const filePath = validateFilePath(args.file_path);
@@ -63,6 +65,34 @@ export async function handleExtractFrames(args: {
       args.end_time,
       duration
     );
+
+    // If output_dir is provided, save frames to disk instead of returning base64
+    if (args.output_dir != null) {
+      const outDir = resolveOutputDir(filePath, args.output_dir);
+      const savedFrames = await extractFramesToDir(filePath, numFrames, start, end, outDir);
+
+      if (savedFrames.length === 0) {
+        return {
+          content: [
+            {
+              type: "text",
+              text: `No frames could be extracted from ${filePath} between ${start}s and ${end}s.`,
+            },
+          ],
+          isError: true,
+        };
+      }
+
+      const lines = savedFrames.map(
+        (f) => `  ${f.timestamp}s → ${f.filePath}`
+      );
+      const summary =
+        `Saved ${savedFrames.length} frame(s) to ${outDir}\n` +
+        `Range: ${start}s - ${end}s (duration: ${duration.toFixed(2)}s)\n` +
+        `Files:\n${lines.join("\n")}`;
+
+      return { content: [{ type: "text", text: summary }] };
+    }
 
     const frames = await extractFrames(filePath, numFrames, start, end);
 

@@ -127,13 +127,14 @@ export async function runFfprobe(args: string[]): Promise<RunResult> {
 
 /**
  * Run ffmpeg with the given arguments.
+ * Pass a custom timeoutMs for long-running operations like transcoding.
  */
-export async function runFfmpeg(args: string[]): Promise<RunResult> {
+export async function runFfmpeg(args: string[], timeoutMs = FFMPEG_TIMEOUT_MS): Promise<RunResult> {
   const command = await getFFmpeg();
 
   try {
     const { stdout, stderr } = await execFileAsync(command, args, {
-      timeout: FFMPEG_TIMEOUT_MS,
+      timeout: timeoutMs,
       maxBuffer: 10 * 1024 * 1024,
     });
     return { stdout, stderr };
@@ -145,7 +146,7 @@ export async function runFfmpeg(args: string[]): Promise<RunResult> {
       (error as { killed: boolean }).killed
     ) {
       throw new Error(
-        `ffmpeg timed out after ${FFMPEG_TIMEOUT_MS / 1000} seconds.`
+        `ffmpeg timed out after ${timeoutMs / 1000} seconds.`
       );
     }
     const execError = error as {
